@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beam Design — IS 456:2000 &amp; IS 13920:2016</title>
+<meta name="description" content="Professional beam design tool based on IS 456:2000 and IS 13920:2016 Indian Standard codes. Performs flexure, shear, deflection, and detailing checks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════════════════════
+   CSS DESIGN SYSTEM
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root {
+  --bg-primary: #0a0f1a;
+  --bg-secondary: #111827;
+  --bg-card: #1a2332;
+  --bg-card-alt: #1e293b;
+  --bg-input: #0f172a;
+  --border: #2d3a4f;
+  --border-focus: #3b82f6;
+  --text-primary: #e2e8f0;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --text-label: #cbd5e1;
+  --accent-blue: #3b82f6;
+  --accent-cyan: #06b6d4;
+  --accent-teal: #14b8a6;
+  --accent-green: #22c55e;
+  --accent-red: #ef4444;
+  --accent-amber: #f59e0b;
+  --accent-purple: #8b5cf6;
+  --gradient-hero: linear-gradient(135deg, #1e3a5f 0%, #0a0f1a 50%, #1a1a2e 100%);
+  --gradient-card: linear-gradient(145deg, rgba(30,41,59,0.6) 0%, rgba(15,23,42,0.8) 100%);
+  --gradient-accent: linear-gradient(135deg, #3b82f6, #06b6d4);
+  --shadow-lg: 0 20px 60px rgba(0,0,0,0.5);
+  --shadow-glow: 0 0 30px rgba(59,130,246,0.15);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 16px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html {
+  scroll-behavior: smooth;
+  font-size: 15px;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-primary); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* ─── HERO HEADER ─── */
+.hero {
+  background: var(--gradient-hero);
+  padding: 3rem 2rem 2.5rem;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(ellipse at 30% 20%, rgba(59,130,246,0.08) 0%, transparent 50%),
+              radial-gradient(ellipse at 70% 80%, rgba(6,182,212,0.06) 0%, transparent 50%);
+  pointer-events: none;
+}
+.hero h1 {
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  background: var(--gradient-accent);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 0.5rem;
+  position: relative;
+}
+.hero .subtitle {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+.hero .badge-row {
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 50px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border: 1px solid;
+}
+.badge-blue  { background: rgba(59,130,246,0.12); color: #60a5fa; border-color: rgba(59,130,246,0.3); }
+.badge-teal  { background: rgba(20,184,166,0.12); color: #2dd4bf; border-color: rgba(20,184,166,0.3); }
+.badge-amber { background: rgba(245,158,11,0.12); color: #fbbf24; border-color: rgba(245,158,11,0.3); }
+
+/* ─── LAYOUT ─── */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+/* ─── FORM SECTIONS (Collapsible) ─── */
+.form-section {
+  background: var(--gradient-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  margin-bottom: 1.2rem;
+  overflow: hidden;
+  backdrop-filter: blur(10px);
+  transition: box-shadow 0.3s ease;
+}
+.form-section:hover { box-shadow: var(--shadow-glow); }
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.2s;
+}
+.section-header:hover { background: rgba(59,130,246,0.05); }
+.section-header h2 {
+  font-size: 1rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.section-header .icon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+}
+.icon-blue   { background: rgba(59,130,246,0.15); color: #60a5fa; }
+.icon-teal   { background: rgba(20,184,166,0.15); color: #2dd4bf; }
+.icon-amber  { background: rgba(245,158,11,0.15); color: #fbbf24; }
+.icon-purple { background: rgba(139,92,246,0.15); color: #a78bfa; }
+.icon-green  { background: rgba(34,197,94,0.15);  color: #4ade80; }
+
+.section-chevron {
+  transition: transform 0.3s ease;
+  color: var(--text-muted);
+  font-size: 1.1rem;
+}
+.form-section.collapsed .section-chevron { transform: rotate(-90deg); }
+.section-body {
+  padding: 0 1.5rem 1.5rem;
+  transition: max-height 0.4s ease, opacity 0.3s ease;
+  overflow: hidden;
+}
+.form-section.collapsed .section-body {
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  opacity: 0;
+}
+
+/* ─── INPUT GRID ─── */
+.input-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
+}
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.input-group label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-label);
+  letter-spacing: 0.2px;
+}
+.input-group .unit {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.input-group input,
+.input-group select {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.8rem;
+  color: var(--text-primary);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.88rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+  width: 100%;
+}
+.input-group input:focus,
+.input-group select:focus {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+}
+.input-group input::placeholder { color: var(--text-muted); }
+
+/* ─── BUTTON ─── */
+.btn-row {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin: 2rem 0;
+  flex-wrap: wrap;
+}
+.btn-primary {
+  background: var(--gradient-accent);
+  color: #fff;
+  border: none;
+  padding: 0.9rem 3rem;
+  font-size: 1rem;
+  font-weight: 700;
+  border-radius: 50px;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: transform 0.2s, box-shadow 0.3s;
+  box-shadow: 0 4px 20px rgba(59,130,246,0.3);
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(59,130,246,0.4);
+}
+.btn-primary:active { transform: translateY(0); }
+
+.btn-secondary {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  padding: 0.9rem 2rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-secondary:hover {
+  background: rgba(255,255,255,0.05);
+  border-color: var(--text-muted);
+  color: var(--text-primary);
+}
+
+/* ─── OUTPUT AREA ─── */
+#output-area {
+  display: none;
+  margin-top: 2rem;
+}
+#output-area.visible { display: block; }
+
+/* Result cards */
+.result-card {
+  background: var(--gradient-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+  backdrop-filter: blur(10px);
+}
+.result-card-header {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.result-card-header h3 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+.result-card-body { padding: 1.5rem; }
+
+/* Step log */
+.step-log {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: var(--bg-primary);
+  border-radius: var(--radius-sm);
+  padding: 1rem 1.2rem;
+  max-height: 400px;
+  overflow-y: auto;
+  border: 1px solid rgba(45,58,79,0.5);
+}
+.step-log .ok  { color: #4ade80; }
+.step-log .fail { color: #f87171; }
+.step-log .highlight { color: #60a5fa; }
+.step-log .value { color: #fbbf24; }
+
+/* ─── SUMMARY TABLE ─── */
+.summary-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+.summary-table th {
+  background: rgba(59,130,246,0.1);
+  color: #60a5fa;
+  font-weight: 700;
+  padding: 0.7rem 1rem;
+  text-align: center;
+  border-bottom: 2px solid var(--border);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.summary-table td {
+  padding: 0.6rem 1rem;
+  text-align: center;
+  border-bottom: 1px solid rgba(45,58,79,0.4);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+}
+.summary-table tr:hover td { background: rgba(59,130,246,0.03); }
+.summary-table td:first-child {
+  text-align: left;
+  color: var(--accent-cyan);
+  font-weight: 600;
+  font-family: 'Inter', sans-serif;
+}
+
+/* ─── STATUS BANNER ─── */
+.status-banner {
+  padding: 1.2rem 2rem;
+  border-radius: var(--radius);
+  text-align: center;
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  margin: 1.5rem 0;
+}
+.status-pass {
+  background: rgba(34,197,94,0.12);
+  border: 2px solid rgba(34,197,94,0.4);
+  color: #4ade80;
+}
+.status-fail {
+  background: rgba(239,68,68,0.12);
+  border: 2px solid rgba(239,68,68,0.4);
+  color: #f87171;
+}
+
+/* ─── BEAM CROSS-SECTION SVG ─── */
+.beam-drawing-container {
+  display: flex;
+  justify-content: center;
+  padding: 1.5rem;
+}
+.beam-drawing-container svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ─── CHECK ITEM ─── */
+.check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.5rem 0;
+  font-size: 0.85rem;
+}
+.check-icon {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  margin-top: 1px;
+}
+.check-pass { background: rgba(34,197,94,0.15); color: #4ade80; }
+.check-fail { background: rgba(239,68,68,0.15); color: #f87171; }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 768px) {
+  .hero h1 { font-size: 1.6rem; }
+  .input-grid { grid-template-columns: 1fr 1fr; }
+  .container { padding: 1rem; }
+}
+@media (max-width: 480px) {
+  .input-grid { grid-template-columns: 1fr; }
+}
+
+/* ─── PRINT ─── */
+@media print {
+  body { background: #fff; color: #000; }
+  .hero { background: none; border-bottom: 2px solid #000; }
+  .hero h1 { -webkit-text-fill-color: #000; }
+  .form-section, .btn-row { display: none; }
+  #output-area { display: block !important; }
+  .result-card { border: 1px solid #ccc; break-inside: avoid; }
+  .step-log { background: #f5f5f5; color: #333; max-height: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     HERO HEADER
+     ═══════════════════════════════════════════════════════════════════════════ -->
+<header class="hero">
+  <h1>Beam Design Tool</h1>
+  <p class="subtitle">IS 456:2000 &amp; IS 13920:2016 — Flexure, Shear, Deflection &amp; Detailing</p>
+  <div class="badge-row">
+    <span class="badge badge-blue">⬡ IS 456:2000</span>
+    <span class="badge badge-teal">⬡ IS 13920:2016</span>
+    <span class="badge badge-amber">⬡ Annex G</span>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     INPUT FORM
+     ═══════════════════════════════════════════════════════════════════════════ -->
+<main class="container">
+
+  <!-- Section Properties -->
+  <div class="form-section" id="sec-props">
+    <div class="section-header" onclick="toggleSection('sec-props')">
+      <h2><span class="icon icon-blue">⬥</span> Section Properties</h2>
+      <span class="section-chevron">▾</span>
+    </div>
+    <div class="section-body">
+      <div class="input-grid">
+        <div class="input-group">
+          <label>Width of Beam, b <span class="unit">(mm)</span></label>
+          <input type="number" id="inp-b" value="600" step="any">
+        </div>
+        <div class="input-group">
+          <label>Overall Depth, D <span class="unit">(mm)</span></label>
+          <input type="number" id="inp-D" value="800" step="any">
+        </div>
+        <div class="input-group">
+          <label>Grade of Concrete, fck <span class="unit">(N/mm²)</span></label>
+          <select id="inp-fck">
+            <option value="15">M15 (fck = 15)</option>
+            <option value="20">M20 (fck = 20)</option>
+            <option value="25">M25 (fck = 25)</option>
+            <option value="30">M30 (fck = 30)</option>
+            <option value="35">M35 (fck = 35)</option>
+            <option value="40" selected>M40 (fck = 40)</option>
+            <option value="45">M45 (fck = 45)</option>
+            <option value="50">M50 (fck = 50)</option>
+            <option value="55">M55 (fck = 55)</option>
+            <option value="60">M60 (fck = 60)</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>Grade of Steel, fy <span class="unit">(N/mm²)</span></label>
+          <select id="inp-fy">
+            <option value="250">Fe250 (fy = 250)</option>
+            <option value="415" selected>Fe415 (fy = 415)</option>
+            <option value="500">Fe500 (fy = 500)</option>
+            <option value="550">Fe550 (fy = 550)</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>Clear Span, L_clear <span class="unit">(m)</span></label>
+          <input type="number" id="inp-Lclear" value="3.86" step="any">
+        </div>
+        <div class="input-group">
+          <label>Centre-to-Centre Length, L_cc <span class="unit">(m)</span></label>
+          <input type="number" id="inp-Lcc" value="4.76" step="any">
+        </div>
+        <div class="input-group">
+          <label>Effective Cover, d' <span class="unit">(mm, to centroid of steel)</span></label>
+          <input type="number" id="inp-dprime" value="55" step="any">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Applied Forces -->
+  <div class="form-section" id="sec-forces">
+    <div class="section-header" onclick="toggleSection('sec-forces')">
+      <h2><span class="icon icon-amber">⚡</span> Applied Forces (Factored)</h2>
+      <span class="section-chevron">▾</span>
+    </div>
+    <div class="section-body">
+      <div class="input-grid">
+        <div class="input-group">
+          <label>Factored Axial Force <span class="unit">(kN)</span></label>
+          <input type="number" id="inp-axial" value="0" step="any">
+        </div>
+        <div class="input-group">
+          <label>BM at Left End (hogging) <span class="unit">(kN·m)</span></label>
+          <input type="number" id="inp-MuLeft" value="724.98" step="any">
+        </div>
+        <div class="input-group">
+          <label>BM at Mid Span (sagging) <span class="unit">(kN·m)</span></label>
+          <input type="number" id="inp-MuMid" value="368.81" step="any">
+        </div>
+        <div class="input-group">
+          <label>BM at Right End (hogging) <span class="unit">(kN·m)</span></label>
+          <input type="number" id="inp-MuRight" value="724.0" step="any">
+        </div>
+        <div class="input-group">
+          <label>SF at Left End <span class="unit">(kN)</span></label>
+          <input type="number" id="inp-VuLeft" value="438.53" step="any">
+        </div>
+        <div class="input-group">
+          <label>SF at Mid Span <span class="unit">(kN)</span></label>
+          <input type="number" id="inp-VuMid" value="364.59" step="any">
+        </div>
+        <div class="input-group">
+          <label>SF at Right End <span class="unit">(kN)</span></label>
+          <input type="number" id="inp-VuRight" value="429.37" step="any">
+        </div>
+        <div class="input-group">
+          <label>Torsion <span class="unit">(kN·m, 0 if none)</span></label>
+          <input type="number" id="inp-Torsion" value="27.8" step="any">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reinforcement Parameters -->
+  <div class="form-section" id="sec-rebar">
+    <div class="section-header" onclick="toggleSection('sec-rebar')">
+      <h2><span class="icon icon-teal">◉</span> Reinforcement Parameters</h2>
+      <span class="section-chevron">▾</span>
+    </div>
+    <div class="section-body">
+      <div class="input-grid">
+        <div class="input-group">
+          <label>Main Bar Diameter <span class="unit">(mm)</span></label>
+          <input type="number" id="inp-phiMain" value="28" step="any">
+        </div>
+        <div class="input-group">
+          <label>Stirrup Diameter <span class="unit">(mm)</span></label>
+          <input type="number" id="inp-phiStirr" value="8" step="any">
+        </div>
+        <div class="input-group">
+          <label>Number of Stirrup Legs</label>
+          <input type="number" id="inp-nLegs" value="2" min="2" step="1">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Beam Type & Options -->
+  <div class="form-section" id="sec-options">
+    <div class="section-header" onclick="toggleSection('sec-options')">
+      <h2><span class="icon icon-purple">⟐</span> Beam Type &amp; Options</h2>
+      <span class="section-chevron">▾</span>
+    </div>
+    <div class="section-body">
+      <div class="input-grid">
+        <div class="input-group">
+          <label>Span Type (for deflection check α)</label>
+          <select id="inp-spanType">
+            <option value="20">Simply Supported (α = 20)</option>
+            <option value="26" selected>Continuous / End Span (α = 26)</option>
+            <option value="7">Cantilever (α = 7)</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>Beam Cross-Section Type</label>
+          <select id="inp-flanged" onchange="toggleFlangedInput()">
+            <option value="rect" selected>Rectangular Beam</option>
+            <option value="flanged">Flanged (T/L) Beam</option>
+          </select>
+        </div>
+        <div class="input-group" id="bwbf-group" style="display:none;">
+          <label>bw / bf ratio <span class="unit">(web width / flange width)</span></label>
+          <input type="number" id="inp-bwbf" value="0.5" step="any" min="0" max="1">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Buttons -->
+  <div class="btn-row">
+    <button class="btn-primary" id="btn-design" onclick="runDesign()">▶&ensp;Run Design</button>
+    <button class="btn-secondary" onclick="resetForm()">↺&ensp;Reset</button>
+    <button class="btn-secondary" onclick="window.print()">⎙&ensp;Print</button>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       OUTPUT AREA
+       ═══════════════════════════════════════════════════════════════════════ -->
+  <div id="output-area"></div>
+
+</main>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     JAVASCRIPT — COMPLETE ALGORITHM PORT
+     ═══════════════════════════════════════════════════════════════════════════ -->
+<script>
+"use strict";
+
+// ═══════════════════════════════════════════════════════════════════════════
+// UI HELPERS
+// ═══════════════════════════════════════════════════════════════════════════
+function toggleSection(id) {
+  document.getElementById(id).classList.toggle('collapsed');
+}
+function toggleFlangedInput() {
+  document.getElementById('bwbf-group').style.display =
+    document.getElementById('inp-flanged').value === 'flanged' ? '' : 'none';
+}
+function resetForm() {
+  const defaults = {
+    'inp-b':600,'inp-D':800,
+    'inp-Lclear':3.86,'inp-Lcc':4.76,'inp-dprime':55,'inp-axial':0,
+    'inp-MuLeft':724.98,'inp-MuMid':368.81,'inp-MuRight':724.0,
+    'inp-VuLeft':438.53,'inp-VuMid':364.59,'inp-VuRight':429.37,
+    'inp-Torsion':27.8,'inp-phiMain':28,'inp-phiStirr':8,'inp-nLegs':2
+  };
+  for (const [k,v] of Object.entries(defaults)) document.getElementById(k).value = v;
+  document.getElementById('inp-fck').value = '40';
+  document.getElementById('inp-fy').value = '415';
+  document.getElementById('inp-spanType').value = '26';
+  document.getElementById('inp-flanged').value = 'rect';
+  document.getElementById('inp-bwbf').value = '0.5';
+  toggleFlangedInput();
+  document.getElementById('output-area').innerHTML = '';
+  document.getElementById('output-area').classList.remove('visible');
+}
+
+function gv(id) { return parseFloat(document.getElementById(id).value); }
+
+// ═══════════════════════════════════════════════════════════════════════════
+// SECTION A: IS 456 FIG 4 — MODIFICATION FACTOR FOR TENSION STEEL (β)
+// PCHIP INTERPOLATION — full JS implementation
+// ═══════════════════════════════════════════════════════════════════════════
+const _FIG4_DATA = {
+  120: {
+    pt:[0,0.15,0.3,0.4,0.5,0.6,0.8,1,1.2,1.4,1.6,1.8,2,2.2,2.4,2.6,2.8,3],
+    kt:[2,1.96,1.89,1.82,1.75,1.68,1.51,1.41,1.33,1.26,1.2,1.15,1.1,1.06,1.02,0.98,0.95,0.92]
+  },
+  145: {
+    pt:[0,0.15,0.3,0.4,0.5,0.6,0.8,1,1.2,1.4,1.6,1.8,2,2.2,2.4,2.6,2.8,3],
+    kt:[1.85,1.76,1.66,1.59,1.53,1.47,1.38,1.29,1.21,1.15,1.09,1.04,0.99,0.95,0.92,0.89,0.86,0.84]
+  },
+  190: {
+    pt:[0,0.15,0.3,0.4,0.5,0.6,0.8,1,1.2,1.4,1.6,1.8,2,2.2,2.4,2.6,2.8,3],
+    kt:[1.6,1.52,1.43,1.37,1.32,1.27,1.18,1.11,1.04,0.98,0.93,0.89,0.85,0.82,0.79,0.76,0.74,0.72]
+  },
+  240: {
+    pt:[0,0.15,0.3,0.4,0.5,0.6,0.8,1,1.2,1.4,1.6,1.8,2,2.2,2.4,2.6,2.8,3],
+    kt:[1.4,1.33,1.25,1.19,1.14,1.09,1.02,0.95,0.89,0.84,0.8,0.76,0.73,0.7,0.68,0.66,0.64,0.62]
+  },
+  290: {
+    pt:[0,0.15,0.3,0.4,0.5,0.6,0.8,1,1.2,1.4,1.6,1.8,2,2.2,2.4,2.6,2.8,3],
+    kt:[1.25,1.19,1.12,1.07,1.02,0.98,0.91,0.85,0.8,0.76,0.72,0.69,0.66,0.64,0.62,0.6,0.58,0.57]
+  }
+};
+const _FS_LEVELS = [120,145,190,240,290];
+
+// ── PCHIP monotone Hermite interpolation (Fritsch-Carlson) ──
+function pchipInterp(xs, ys, x) {
+  const n = xs.length;
+  if (x <= xs[0]) return ys[0];
+  if (x >= xs[n-1]) return ys[n-1];
+
+  // compute slopes
+  const delta = [];
+  for (let i = 0; i < n-1; i++) delta.push((ys[i+1]-ys[i])/(xs[i+1]-xs[i]));
+
+  // compute tangents (Fritsch-Carlson)
+  const m = new Array(n);
+  m[0] = delta[0];
+  m[n-1] = delta[n-2];
+  for (let i = 1; i < n-1; i++) {
+    if (delta[i-1]*delta[i] <= 0) { m[i] = 0; }
+    else { m[i] = (delta[i-1]+delta[i])/2; }
+  }
+  // monotonicity adjustments
+  for (let i = 0; i < n-1; i++) {
+    if (Math.abs(delta[i]) < 1e-30) { m[i] = 0; m[i+1] = 0; continue; }
+    const alpha = m[i]/delta[i], beta = m[i+1]/delta[i];
+    const tau = alpha*alpha + beta*beta;
+    if (tau > 9) {
+      const s = 3/Math.sqrt(tau);
+      m[i] = s*alpha*delta[i];
+      m[i+1] = s*beta*delta[i];
+    }
+  }
+
+  // find interval
+  let k = 0;
+  for (let i = 0; i < n-1; i++) { if (x >= xs[i] && x <= xs[i+1]) { k = i; break; } }
+
+  const h = xs[k+1]-xs[k];
+  const t = (x-xs[k])/h;
+  const t2 = t*t, t3 = t*t*t;
+  const h00 = 2*t3-3*t2+1, h10 = t3-2*t2+t, h01 = -2*t3+3*t2, h11 = t3-t2;
+  return h00*ys[k] + h10*h*m[k] + h01*ys[k+1] + h11*h*m[k+1];
+}
+
+function clip(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+function get_beta_tension(pt_pct, fs) {
+  pt_pct = clip(pt_pct, 0, 3);
+  function interp_curve(fsKey) {
+    const d = _FIG4_DATA[fsKey];
+    return clip(pchipInterp(d.pt, d.kt, pt_pct), 0.4, 2.0);
+  }
+  if (fs <= _FS_LEVELS[0]) return interp_curve(_FS_LEVELS[0]);
+  if (fs >= _FS_LEVELS[_FS_LEVELS.length-1]) return interp_curve(_FS_LEVELS[_FS_LEVELS.length-1]);
+  for (let i = 0; i < _FS_LEVELS.length-1; i++) {
+    const lo = _FS_LEVELS[i], hi = _FS_LEVELS[i+1];
+    if (lo <= fs && fs <= hi) {
+      const w = (fs-lo)/(hi-lo);
+      const ktLo = pchipInterp(_FIG4_DATA[lo].pt, _FIG4_DATA[lo].kt, pt_pct);
+      const ktHi = pchipInterp(_FIG4_DATA[hi].pt, _FIG4_DATA[hi].kt, pt_pct);
+      return clip(ktLo + w*(ktHi-ktLo), 0.4, 2.0);
+    }
+  }
+  return 1.0;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// SECTION B: IS 456 FIG 5 — COMPRESSION STEEL (γ)
+// ═══════════════════════════════════════════════════════════════════════════
+const _FIG5_PC = [0,0.2,0.4,0.6,0.75,1,1.25,1.5,2,2.5,3];
+const _FIG5_KT = [1,1.05,1.09,1.14,1.17,1.23,1.27,1.32,1.4,1.45,1.5];
+
+function get_gamma_compression(pc_pct) {
+  pc_pct = clip(pc_pct, 0, 3);
+  return clip(pchipInterp(_FIG5_PC, _FIG5_KT, pc_pct), 1.0, 1.5);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// SECTION C: IS 456 FIG 6 — FLANGED BEAMS (δ)
+// ═══════════════════════════════════════════════════════════════════════════
+const _FIG6_RATIO = [0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0];
+const _FIG6_DELTA = [0.7,0.73,0.75,0.79,0.82,0.85,0.89,0.92,0.95,0.98,1.0];
+
+function get_delta_flanged(bw_bf) {
+  const r = clip(bw_bf, 0, 1);
+  return clip(pchipInterp(_FIG6_RATIO, _FIG6_DELTA, r), 0.7, 1.0);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// SECTION D: IS 456 TABLE 19 — τc
+// ═══════════════════════════════════════════════════════════════════════════
+const _TC_PT = [0.15,0.25,0.5,0.75,1,1.25,1.5,1.75,2,2.25,2.5,2.75,3];
+const _TC_TABLE = {
+  15:[0.28,0.35,0.46,0.54,0.60,0.64,0.68,0.71,0.71,0.71,0.71,0.71,0.71],
+  20:[0.28,0.36,0.48,0.56,0.62,0.67,0.72,0.75,0.79,0.81,0.82,0.82,0.82],
+  25:[0.29,0.36,0.49,0.57,0.64,0.70,0.74,0.78,0.82,0.85,0.88,0.90,0.92],
+  30:[0.29,0.37,0.50,0.59,0.66,0.71,0.76,0.80,0.84,0.88,0.91,0.94,0.96],
+  35:[0.29,0.37,0.50,0.59,0.67,0.73,0.78,0.82,0.86,0.90,0.93,0.96,0.99],
+  40:[0.30,0.38,0.51,0.60,0.68,0.74,0.79,0.84,0.88,0.92,0.95,0.98,1.01]
+};
+const _TC_GRADES = [15,20,25,30,35,40];
+
+function get_tau_c(pt_pct, fck) {
+  pt_pct = clip(pt_pct, 0.15, 3.0);
+  const fck_eff = Math.min(fck, 40);
+  if (fck_eff <= _TC_GRADES[0]) return pchipInterp(_TC_PT, _TC_TABLE[_TC_GRADES[0]], pt_pct);
+  if (fck_eff >= _TC_GRADES[_TC_GRADES.length-1]) return pchipInterp(_TC_PT, _TC_TABLE[_TC_GRADES[_TC_GRADES.length-1]], pt_pct);
+  for (let i = 0; i < _TC_GRADES.length-1; i++) {
+    const lo = _TC_GRADES[i], hi = _TC_GRADES[i+1];
+    if (lo <= fck_eff && fck_eff <= hi) {
+      const w = (fck_eff-lo)/(hi-lo);
+      const tcLo = pchipInterp(_TC_PT, _TC_TABLE[lo], pt_pct);
+      const tcHi = pchipInterp(_TC_PT, _TC_TABLE[hi], pt_pct);
+      return tcLo + w*(tcHi-tcLo);
+    }
+  }
+  return pchipInterp(_TC_PT, _TC_TABLE[_TC_GRADES[_TC_GRADES.length-1]], pt_pct);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// SECTION E: BOND STRESS τbd
+// ═══════════════════════════════════════════════════════════════════════════
+const _TAU_BD_PLAIN = {20:1.2, 25:1.4, 30:1.5, 35:1.7, 40:1.9};
+
+function get_tau_bd(fck) {
+  const keys = [20,25,30,35,40];
+  let fck_key = keys.reduce((a,b) => Math.abs(b-fck)<Math.abs(a-fck)?b:a);
+  if (fck >= 40) fck_key = 40;
+  const tau_plain = _TAU_BD_PLAIN[fck_key];
+  return { tau_plain, tau_deformed: tau_plain*1.6, fck_key };
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// SECTION F: fsc for Doubly-Reinforced Beams (Annex G Table G1)
+// ═══════════════════════════════════════════════════════════════════════════
+const _FSC_TABLE = {
+  415: {0.05:355, 0.10:353, 0.15:342, 0.20:329},
+  500: {0.05:412, 0.10:412, 0.15:395, 0.20:370}
+};
+
+function get_fsc(fy, d_prime_d) {
+  const tbl = fy <= 415 ? _FSC_TABLE[415] : _FSC_TABLE[500];
+  d_prime_d = clip(d_prime_d, 0.05, 0.20);
+  const keys = [0.05, 0.10, 0.15, 0.20];
+  if (d_prime_d <= keys[0]) return tbl[keys[0]];
+  if (d_prime_d >= keys[keys.length-1]) return tbl[keys[keys.length-1]];
+  for (let i = 0; i < keys.length-1; i++) {
+    const lo = keys[i], hi = keys[i+1];
+    if (lo <= d_prime_d && d_prime_d <= hi) {
+      const w = (d_prime_d - lo)/(hi - lo);
+      return tbl[lo] + w*(tbl[hi]-tbl[lo]);
+    }
+  }
+  return tbl[keys[keys.length-1]];
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// SECTION H: REINFORCEMENT HELPERS
+// ═══════════════════════════════════════════════════════════════════════════
+function xu_max_ratio(fy) { return 700.0 / (1100.0 + 0.87*fy); }
+
+function calc_mulim(b,d,fck,fy) {
+  const xu_d = xu_max_ratio(fy);
+  const xu_max = xu_d * d;
+  const mulim = 0.36*fck*xu_max*b*(d-0.42*xu_max)/1e6;
+  return { mulim, xu_d, xu_max };
+}
+
+function calc_ast_quadratic(Mu_kNm,b,d,fck,fy) {
+  const Mu = Mu_kNm * 1e6;
+  const A = (0.87*fy*fy)/(fck*b);
+  const B = -(0.87*fy*d);
+  const C = Mu;
+  const disc = B*B - 4*A*C;
+  if (disc < 0) throw new Error("Section is over-reinforced; increase section size.");
+  const r1 = (-B + Math.sqrt(disc))/(2*A);
+  const r2 = (-B - Math.sqrt(disc))/(2*A);
+  return (r1>0 && r2>0) ? Math.min(r1,r2) : Math.max(r1,r2);
+}
+
+function num_bars(area_req, area_bar) { return Math.ceil(area_req/area_bar); }
+
+function mu_provided(Ast,b,d,fck,fy) {
+  return 0.87*fy*Ast*d*(1-(Ast*fy)/(fck*b*d))/1e6;
+}
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// MAIN DESIGN
+// ═══════════════════════════════════════════════════════════════════════════
+function runDesign() {
+  try {
+    // ── Collect inputs ──
+    const b = gv('inp-b'), D = gv('inp-D'), fck = gv('inp-fck'), fy = gv('inp-fy');
+    const L_clear = gv('inp-Lclear'), L_cc = gv('inp-Lcc'), d_prime = gv('inp-dprime');
+    const d = D - d_prime;
+    const axial = gv('inp-axial');
+    const Mu_left = gv('inp-MuLeft'), Mu_mid = gv('inp-MuMid'), Mu_right = gv('inp-MuRight');
+    const Vu_left = gv('inp-VuLeft'), Vu_mid = gv('inp-VuMid'), Vu_right = gv('inp-VuRight');
+    const Torsion = gv('inp-Torsion');
+    const phi_main = gv('inp-phiMain'), phi_s = gv('inp-phiStirr'), n_legs = gv('inp-nLegs');
+    const alpha_defl = parseInt(document.getElementById('inp-spanType').value);
+    const alphaLabels = {20:'Simply Supported',26:'Continuous',7:'Cantilever'};
+    const alpha_label = alphaLabels[alpha_defl];
+    const bw_bf = document.getElementById('inp-flanged').value==='flanged' ? gv('inp-bwbf') : 1.0;
+
+    const Abar = Math.PI * phi_main*phi_main / 4;
+    const Asv_bar = Math.PI * phi_s*phi_s / 4;
+    const Asv = n_legs * Asv_bar;
+
+    let ok_all = true;
+    let log = '';  // step-by-step log
+    const L = (t) => { log += t + '\n'; };
+    const chk = (label, cond, okMsg, failMsg) => {
+      const mark = cond ? '✔' : '✘';
+      const cls = cond ? 'ok' : 'fail';
+      L(`  <span class="${cls}">[${mark}]</span>  ${label}  → ${cond ? okMsg : failMsg}`);
+      return cond;
+    };
+
+    // ─── STEP 1: KNOWN DATA ───
+    L(`<span class="highlight">═══════════════════════════════════════════════════════════</span>`);
+    L(`  <span class="highlight">Known Data</span>`);
+    L(`<span class="highlight">═══════════════════════════════════════════════════════════</span>`);
+    L(`  Width of beam,       b   = <span class="value">${b.toFixed(0)}</span> mm`);
+    L(`  Depth of beam,       D   = <span class="value">${D.toFixed(0)}</span> mm`);
+    L(`  Grade of concrete,   fck = <span class="value">${fck.toFixed(0)}</span> N/mm²`);
+    L(`  Grade of steel,      fy  = <span class="value">${fy.toFixed(0)}</span> N/mm²`);
+    L(`  Clear span,          L   = <span class="value">${L_clear.toFixed(2)}</span> m`);
+    L(`  Effective cover,     d'  = <span class="value">${d_prime.toFixed(0)}</span> mm`);
+    L(`  Effective depth,     d   = D − d' = ${D.toFixed(0)} − ${d_prime.toFixed(0)} = <span class="value">${d.toFixed(1)}</span> mm`);
+    L(`  Factored axial force     = <span class="value">${axial.toFixed(0)}</span> kN`);
+    L('');
+
+    // ─── STEP 2: STRESS CHECK ───
+    L(`<span class="highlight">═══════════════════════════════════════════════════════════</span>`);
+    L(`  <span class="highlight">Check for Stress and Member Type (IS 13920:2016, Cl. 6.1)</span>`);
+    L(`<span class="highlight">═══════════════════════════════════════════════════════════</span>`);
+    const axial_stress = axial*1e3/(b*D);
+    const lim_stress = 0.08*fck;
+    const b_D_ratio = b/D;
+    const ld_ratio = (L_clear*1000)/D;
+    L(`  Factored axial stress = ${axial.toFixed(0)} × 10³ / (${b.toFixed(0)} × ${D.toFixed(0)}) = <span class="value">${axial_stress.toFixed(4)}</span> N/mm²`);
+    L(`  0.08 × fck = 0.08 × ${fck.toFixed(0)} = <span class="value">${lim_stress.toFixed(2)}</span> N/mm²`);
+    ok_all = chk(`Axial stress < 0.08fck → ${axial_stress.toFixed(4)} < ${lim_stress.toFixed(2)}`,
+                 axial_stress < lim_stress, 'OK → Design as FLEXURAL MEMBER', 'FAIL → NOT a flexural member') && ok_all;
+    L(`  b / D = ${b.toFixed(0)} / ${D.toFixed(0)} = <span class="value">${b_D_ratio.toFixed(3)}</span>`);
+    ok_all = chk(`b/D > 0.3 → ${b_D_ratio.toFixed(3)} > 0.3`, b_D_ratio > 0.3,
+                 'OK  (IS 13920:2016, Cl. 6.1.1)', 'FAIL → Revise section') && ok_all;
+    L(`  L / D ratio = ${(L_clear*1000).toFixed(0)} / ${D.toFixed(0)} = <span class="value">${ld_ratio.toFixed(2)}</span>`);
+    ok_all = chk(`L/D > 4 → ${ld_ratio.toFixed(2)} > 4`, ld_ratio > 4,
+                 'OK  (IS 13920:2016, Cl. 6.1.3)', 'FAIL → May be a deep beam') && ok_all;
+    L('');
+
+    // ─── STEP 3: LIMITING LONGITUDINAL REINFORCEMENT ───
+    L(`<span class="highlight">═══════════════════════════════════════════════════════════</span>`);
+    L(`  <span class="highlight">Check for Limiting Longitudinal Reinforcement (IS 13920:2016, Cl. 6.2.1 & 6.2.2)</span>`);
+    L(`<span class="highlight">═══════════════════════════════════════════════════════════</span>`);
+    const Ast_min_pct = (0.24*Math.sqrt(fck)/fy)*100;
+    const Ast_min = Ast_min_pct/100*b*d;
+    const Ast_max = 0.025*b*D;
+    L(`  Minimum reinforcement % = (0.24 × √${fck.toFixed(0)} / ${fy.toFixed(0)}) × 100 = <span class="value">${Ast_min_pct.toFixed(3)}</span> %`);
+    L(`  Ast,min = ${Ast_min_pct.toFixed(3)}% × ${b.toFixed(0)} × ${d.toFixed(1)} = <span class="value">${Ast_min.toFixed(2)}</span> mm²`);
+    L(`  Ast,max = 0.025 × ${b.toFixed(0)} × ${D.toFixed(0)} = <span class="value">${Ast_max.toFixed(2)}</span> mm²`);
+    L('');
+
+    // ─── STEP 4: FLEXURE ───
+    L(`<span class="highlight">═══════════════════════════════════════════════════════════</span>`);
+    L(`  <span class="highlight">Design of Flexure (IS 456:2000, Annex G — Quadratic Formula)</span>`);
+    L(`<span class="highlight">═══════════════════════════════════════════════════════════</span>`);
+    const lim = calc_mulim(b,d,fck,fy);
+    const Mulim = lim.mulim, xu_d_val = lim.xu_d, xu_max_val = lim.xu_max;
+    L(`  xu,max / d = 700 / (1100 + 0.87 × ${fy.toFixed(0)}) = <span class="value">${xu_d_val.toFixed(4)}</span>`);
+    L(`  xu,max = ${xu_d_val.toFixed(4)} × ${d.toFixed(1)} = <span class="value">${xu_max_val.toFixed(2)}</span> mm`);
+    L(`  Mulim = 0.36 × ${fck.toFixed(0)} × ${xu_max_val.toFixed(2)} × ${b.toFixed(0)} × (${d.toFixed(1)} − 0.42 × ${xu_max_val.toFixed(2)})`);
+    L(`        = <span class="value">${Mulim.toFixed(2)}</span> kN·m`);
+    L('');
+
+    // Design section helper
+    function design_section(label, Mu, is_hogging) {
+      const names = ['Left End','Mid Span','Right End'];
+      const tag = is_hogging ? '(Hogging, −ve)' : '(Sagging, +ve)';
+      L(`  ──────────────────────────────────────────────────────────`);
+      L(`  At <span class="highlight">${names[label-1]}</span> ${tag}`);
+      L(`  ──────────────────────────────────────────────────────────`);
+      L(`  From analysis, Mu = <span class="value">${Mu.toFixed(2)}</span> kN·m`);
+      const is_singly = Mu <= Mulim;
+      L(`  Check: Mu ${is_singly?'<':'≥'} Mulim → ${Mu.toFixed(2)} kN·m ${is_singly?'<':'≥'} ${Mulim.toFixed(2)} kN·m`);
+      L('');
+
+      let Ast_top_req=0, Ast_bot_req=0;
+
+      if (is_singly) {
+        L(`  (Mu < Mulim → condition Mu > Mulim is Not OK)`);
+        L(`  Hence, <span class="highlight">SINGLY REINFORCED BEAM</span>.`);
+        L(`  Using IS 456 Annex G quadratic formula:`);
+        L(`  Mu = 0.87 × fy × Ast × d × [1 − (Ast × fy) / (fck × b × d)]`);
+        const A_coef = (0.87*fy*fy)/(fck*b);
+        const B_coef = -(0.87*fy*d);
+        const C_coef = Mu*1e6;
+        const disc = B_coef*B_coef - 4*A_coef*C_coef;
+        const r1 = (-B_coef + Math.sqrt(disc))/(2*A_coef);
+        const r2 = (-B_coef - Math.sqrt(disc))/(2*A_coef);
+        let Ast_calc = (r1>0 && r2>0) ? Math.min(r1,r2) : Math.max(r1,r2);
+        L(`  A = ${A_coef.toFixed(4)},  B = ${B_coef.toFixed(4)},  C = ${C_coef.toFixed(1)}`);
+        L(`  discriminant = ${disc.toExponential(4)}`);
+        L(`  Ast (required) = <span class="value">${Ast_calc.toFixed(2)}</span> mm²`);
+
+        let Ast_req;
+        if (Ast_calc < Ast_min) {
+          L(`  Ast_calc = ${Ast_calc.toFixed(2)} < Ast,min = ${Ast_min.toFixed(2)} mm² → Adopting Ast,min`);
+          Ast_req = Ast_min;
+        } else {
+          Ast_req = Ast_calc;
+          L(`  Check: Ast,min = ${Ast_min.toFixed(2)} mm² ≤ Ast_req = ${Ast_req.toFixed(2)} mm²  → OK`);
+        }
+
+        if (is_hogging) {
+          Ast_bot_req = Ast_req;
+          Ast_top_req = Math.max(0.5*Ast_req, Ast_min*0.5);
+          L(`  Bottom (tension): Ast = <span class="value">${Ast_bot_req.toFixed(2)}</span> mm²`);
+          L(`  Top (compression): Asc = 50% of Ast = <span class="value">${Ast_top_req.toFixed(2)}</span> mm²`);
+        } else {
+          Ast_bot_req = Ast_req;
+          Ast_top_req = Math.max(0.5*Ast_req, Ast_min*0.5);
+          L(`  Bottom (tension): Ast = <span class="value">${Ast_bot_req.toFixed(2)}</span> mm²`);
+          L(`  Top (compression): Asc = 50% of Ast = <span class="value">${Ast_top_req.toFixed(2)}</span> mm²`);
+        }
+      } else {
+        L(`  Hence, <span class="highlight">DOUBLY REINFORCED BEAM</span>.`);
+        const Ast1 = calc_ast_quadratic(Mulim, b, d, fck, fy);
+        const Mu2 = Mu - Mulim;
+        const d_p_d = d_prime/d;
+        const fsc = get_fsc(fy, d_p_d);
+        L(`  Mu > Mulim → Mu2 = ${Mu.toFixed(2)} − ${Mulim.toFixed(2)} = <span class="value">${Mu2.toFixed(2)}</span> kN·m`);
+        L(`  d'/d = ${d_prime.toFixed(0)}/${d.toFixed(1)} = <span class="value">${d_p_d.toFixed(4)}</span>`);
+        L(`  fsc (Annex G, Table G1) = <span class="value">${fsc.toFixed(2)}</span> N/mm²`);
+
+        const Asc = (Mu2*1e6)/(fsc*(d-d_prime));
+        const Ast2 = (Mu2*1e6)/(0.87*fy*(d-d_prime));
+        const Ast_req_total = Ast1 + Ast2;
+
+        L(`  Asc (compression) = ${Mu2.toFixed(2)} × 10⁶ / (${fsc.toFixed(2)} × (${d.toFixed(1)} − ${d_prime.toFixed(0)})) = <span class="value">${Asc.toFixed(2)}</span> mm²`);
+        L(`  Ast1 = ${Ast1.toFixed(2)} mm²,  Ast2 = ${Ast2.toFixed(2)} mm²`);
+        L(`  Total Ast (tension) = ${Ast1.toFixed(2)} + ${Ast2.toFixed(2)} = <span class="value">${Ast_req_total.toFixed(2)}</span> mm²`);
+
+        if (is_hogging) { Ast_bot_req = Ast_req_total; Ast_top_req = Asc; }
+        else { Ast_bot_req = Ast_req_total; Ast_top_req = Asc; }
+      }
+
+      // Bar selection
+      const n_top = num_bars(Ast_top_req, Abar);
+      const n_bot = num_bars(Ast_bot_req, Abar);
+      const Ast_top_prov = n_top*Abar;
+      const Ast_bot_prov = n_bot*Abar;
+      L(`  Area of one bar = π × ${phi_main.toFixed(0)}² / 4 = <span class="value">${Abar.toFixed(2)}</span> mm²`);
+      L(`  Top: required ${(Ast_top_req/Abar).toFixed(2)} bars → provided <span class="value">${n_top}</span> bars = <span class="value">${Ast_top_prov.toFixed(2)}</span> mm²`);
+      L(`  Bot: required ${(Ast_bot_req/Abar).toFixed(2)} bars → provided <span class="value">${n_bot}</span> bars = <span class="value">${Ast_bot_prov.toFixed(2)}</span> mm²`);
+
+      const Ast_tension_prov = Ast_bot_prov;
+      chk(`Ast,min ≤ Ast,prov ≤ Ast,max → ${Ast_min.toFixed(2)} ≤ ${Ast_tension_prov.toFixed(2)} ≤ ${Ast_max.toFixed(2)}`,
+          Ast_min <= Ast_tension_prov && Ast_tension_prov <= Ast_max, 'OK', 'FAIL → Revise');
+      L('');
+
+      return { Ast_top_req, Ast_bot_req, Ast_top_prov, Ast_bot_prov, n_top, n_bot, is_singly };
+    }
+
+    const r_left  = design_section(1, Mu_left,  true);
+    const r_mid   = design_section(2, Mu_mid,   false);
+    const r_right = design_section(3, Mu_right, true);
+
+    // Cl. 6.2.4
+    L(`  ──────────────────────────────────────────────────────────`);
+    L(`  <span class="highlight">IS 13920:2016, Cl. 6.2.4 — Min Positive Steel Check</span>`);
+    L(`  ──────────────────────────────────────────────────────────`);
+    const max_neg_top = Math.max(r_left.Ast_bot_prov, r_right.Ast_bot_prov);
+    const min_pos_req = 0.5*max_neg_top;
+    L(`  Max negative (top) steel at ends = <span class="value">${max_neg_top.toFixed(2)}</span> mm²`);
+    L(`  Min positive steel at any section = 50% × ${max_neg_top.toFixed(2)} = <span class="value">${min_pos_req.toFixed(2)}</span> mm²`);
+    L(`  Ast provided at mid span (bottom)  = <span class="value">${r_mid.Ast_bot_prov.toFixed(2)}</span> mm²`);
+    ok_all = chk(`Ast,mid,bot (${r_mid.Ast_bot_prov.toFixed(2)}) ≥ 50% of max support steel (${min_pos_req.toFixed(2)})`,
+                 r_mid.Ast_bot_prov >= min_pos_req,
+                 'OK  (IS 13920:2016, Cl. 6.2.4)', 'FAIL → Increase mid-span bottom steel') && ok_all;
+    L('');
+
+    // ─── STEP 5: SHEAR CAPACITY ───
+    L(`<span class="highlight">═══════════════════════════════════════════════════════════</span>`);
+    L(`  <span class="highlight">Shear Capacity (IS 456:2000, Table 19)</span>`);
+    L(`<span class="highlight">═══════════════════════════════════════════════════════════</span>`);
+    function shear_cap(location, Ast_tens_prov) {
+      const pt = 100*Ast_tens_prov/(b*d);
+      const tc = get_tau_c(pt, fck);
+      const Vuc = tc*b*d/1e3;
+      L(`  At ${location}:`);
+      L(`    Ast_provided (tension) = ${Ast_tens_prov.toFixed(2)} mm²`);
+      L(`    100 × Ast / (b × d) = <span class="value">${pt.toFixed(3)}</span> %`);
+      L(`    τc (Table 19, M${fck.toFixed(0)}, pt = ${pt.toFixed(3)}%) = <span class="value">${tc.toFixed(4)}</span> N/mm²`);
+      L(`    Vuc = τc × b × d / 1000 = <span class="value">${Vuc.toFixed(3)}</span> kN`);
+      L('');
+      return { pt, tc, Vuc };
+    }
+
+    const sc_l = shear_cap('Left End', r_left.Ast_bot_prov);
+    const sc_m = shear_cap('Mid Span', r_mid.Ast_bot_prov);
+    const sc_r = shear_cap('Right End', r_right.Ast_bot_prov);
+
+    // ─── STEP 6: SHEAR DESIGN ───
+    L(`<span class="highlight">═══════════════════════════════════════════════════════════</span>`);
+    L(`  <span class="highlight">Design of Shear and Transverse Reinforcement</span>`);
+    L(`<span class="highlight">═══════════════════════════════════════════════════════════</span>`);
+    L(`  Provide ${n_legs}-legged stirrup of diameter = ${phi_s.toFixed(0)} mm`);
+    L(`  Asv = ${n_legs} × ${Asv_bar.toFixed(2)} = <span class="value">${Asv.toFixed(2)}</span> mm²`);
+
+    const Sv_min_val = (0.87*fy*Asv)/(0.4*b);
+    const Sv_max_val = Math.min(0.75*d, 300);
+    L(`  Sv,min = (0.87 × ${fy.toFixed(0)} × ${Asv.toFixed(2)}) / (0.4 × ${b.toFixed(0)}) = <span class="value">${Sv_min_val.toFixed(2)}</span> mm`);
+    L(`  Sv,max = min(0.75 × ${d.toFixed(1)}, 300) = <span class="value">${Sv_max_val.toFixed(0)}</span> mm`);
+
+    const zone_2d = 2*d;
+    const d_div_4 = d/4;
+
+    function shear_zone(loc_label, Vu, Vuc, is_end) {
+      L(`  ──────────────────────────────────────────────────────────`);
+      L(`  At <span class="highlight">${loc_label}</span> — Shear Reinforcement`);
+      L(`  ──────────────────────────────────────────────────────────`);
+      const Vus = Vu - Vuc;
+      if (Vus <= 0) {
+        L(`  Vu = ${Vu.toFixed(2)} kN ≤ Vuc = ${Vuc.toFixed(3)} kN → Concrete alone can resist shear`);
+        let Sv_prov = Math.min(Math.floor(Sv_max_val), 300);
+        Sv_prov = Math.floor(Sv_prov/25)*25;
+        L(`  Providing minimum/nominal stirrups: Sv = <span class="value">${Sv_prov}</span> mm`);
+        L(`  Hence, provide ${n_legs}-legged ${phi_s.toFixed(0)} mm dia stirrups @ ${Sv_prov} mm c/c`);
+        L('');
+        return Sv_prov;
+      }
+      const Sv_req = (0.87*fy*Asv*d)/(Vus*1e3);
+      L(`  Vu = ${Vu.toFixed(2)} kN,  Vuc = ${Vuc.toFixed(3)} kN`);
+      L(`  Vus = ${Vu.toFixed(2)} − ${Vuc.toFixed(3)} = <span class="value">${Vus.toFixed(3)}</span> kN`);
+      L(`  Sv required = (0.87 × ${fy.toFixed(0)} × ${Asv.toFixed(2)} × ${d.toFixed(1)}) / (${Vus.toFixed(3)} × 1000) = <span class="value">${Sv_req.toFixed(2)}</span> mm`);
+
+      let Sv_prov;
+      if (is_end) {
+        L(`  Transverse Reinforcement Zone (IS 13920:2016, Cl. 6.3.5):`);
+        L(`  Stirrups over 2d = 2 × ${d.toFixed(1)} = <span class="value">${zone_2d.toFixed(1)}</span> mm from face`);
+        L(`  Sv = min(d/4=${d_div_4.toFixed(2)}, 8×${phi_main.toFixed(0)}=${(8*phi_main).toFixed(0)}, Sv_req=${Sv_req.toFixed(2)}, 100)`);
+        const Sv_zone = Math.min(d_div_4, 8*phi_main, Sv_req, 100);
+        Sv_prov = Math.floor(Sv_zone/5)*5;
+        Sv_prov = Math.max(Sv_prov, 50);
+        L(`  Sv = <span class="value">${Sv_prov}</span> mm`);
+        chk(`Sv,prov(${Sv_prov}) ≤ Sv,max(${Sv_max_val.toFixed(0)})`, Sv_prov <= Sv_max_val, 'OK', 'FAIL');
+        L(`  Hence, provide ${n_legs}-legged ${phi_s.toFixed(0)} mm dia stirrups @ <span class="value">${Sv_prov}</span> mm c/c`);
+        L(`  (First link ≤ 50 mm from joint face)`);
+      } else {
+        const Sv_nom = Math.min(Sv_req, Sv_max_val);
+        Sv_prov = Math.floor(Sv_nom/25)*25;
+        Sv_prov = Math.max(Sv_prov, 100);
+        L(`  Sv provided = min(${Sv_req.toFixed(2)}, ${Sv_max_val.toFixed(0)}) → <span class="value">${Sv_prov}</span> mm`);
+        chk(`Sv,prov(${Sv_prov}) ≤ Sv,max(${Sv_max_val.toFixed(0)})`, Sv_prov <= Sv_max_val, 'OK', 'FAIL');
+        L(`  Hence, provide ${n_legs}-legged ${phi_s.toFixed(0)} mm dia stirrups @ <span class="value">${Sv_prov}</span> mm c/c`);
+      }
+      L('');
+      return Sv_prov;
+    }
+
+    const Sv_left  = shear_zone('Left End',  Vu_left,  sc_l.Vuc, true);
+    const Sv_mid   = shear_zone('Mid Span',  Vu_mid,   sc_m.Vuc, false);
+    const Sv_right = shear_zone('Right End', Vu_right, sc_r.Vuc, true);
+
+    // ─── STEP 7: DEVELOPMENT LENGTH ───
+    L(`<span class="highlight">═══════════════════════════════════════════════════════════</span>`);
+    L(`  <span class="highlight">Development Length (IS 456:2000, Cl. 26.2.1 & 26.2.3.3)</span>`);
+    L(`<span class="highlight">═══════════════════════════════════════════════════════════</span>`);
+    const bd = get_tau_bd(fck);
+    const fs_dev = 0.87*fy;
+    const Ld = (fs_dev*phi_main)/(4*bd.tau_deformed);
+    L(`  τbd (plain bars, M${bd.fck_key}) = ${bd.tau_plain.toFixed(2)} N/mm²`);
+    L(`  For deformed bars, τbd = ${bd.tau_plain.toFixed(2)} × 1.6 = <span class="value">${bd.tau_deformed.toFixed(4)}</span> N/mm²`);
+    L(`  fs = 0.87 × ${fy.toFixed(0)} = ${fs_dev.toFixed(2)} N/mm²`);
+    L(`  Ld = (${fs_dev.toFixed(2)} × ${phi_main.toFixed(0)}) / (4 × ${bd.tau_deformed.toFixed(4)}) = <span class="value">${Ld.toFixed(2)}</span> mm`);
+    L('');
+
+    const Ast_support = Math.max(r_left.Ast_bot_prov, r_right.Ast_bot_prov);
+    const Vu_support = Math.max(Vu_left, Vu_right);
+    const M1 = mu_provided(Ast_support, b, d, fck, fy);
+    const Lo = Math.max(12*phi_main, d);
+    const Ld_lim = 1.3*(M1*1e6)/(Vu_support*1e3) + Lo;
+    L(`  M1 = <span class="value">${M1.toFixed(4)}</span> kN·m`);
+    L(`  V (max shear at support) = ${Vu_support.toFixed(2)} kN`);
+    L(`  Lo = max(12×${phi_main.toFixed(0)}, ${d.toFixed(1)}) = <span class="value">${Lo.toFixed(1)}</span> mm`);
+    L(`  Ld' = (1.3 × ${M1.toFixed(4)} × 10³ / ${Vu_support.toFixed(2)}) + ${Lo.toFixed(1)} = <span class="value">${Ld_lim.toFixed(2)}</span> mm`);
+    ok_all = chk(`Ld < Ld' → ${Ld.toFixed(2)} mm < ${Ld_lim.toFixed(2)} mm`,
+                 Ld < Ld_lim, 'OK → Design is safe', 'FAIL → Revise') && ok_all;
+    L('');
+
+    const allowance_bend = 8*phi_main;
+    const anch_raw = Ld + 10*phi_main - allowance_bend;
+    const anch_prov = Math.ceil(anch_raw/50)*50;
+    L(`  Anchorage: allowance in 90° bend = 8×${phi_main.toFixed(0)} = ${allowance_bend.toFixed(0)} mm`);
+    L(`  Anchorage length = ${Ld.toFixed(2)} + ${(10*phi_main).toFixed(0)} − ${allowance_bend.toFixed(0)} = ${anch_raw.toFixed(2)} mm`);
+    L(`  Providing anchorage length = <span class="value">${anch_prov}</span> mm`);
+    L('');
+
+    // ─── STEP 8: LAP SPLICE ───
+    L(`<span class="highlight">═══════════════════════════════════════════════════════════</span>`);
+    L(`  <span class="highlight">Lap Splice (IS 13920:2016, Cl. 6.2.6)</span>`);
+    L(`<span class="highlight">═══════════════════════════════════════════════════════════</span>`);
+    L(`  a) Not more than 50% of the bars shall be spliced at one section.`);
+    L(`  b) Hoops over full splice length @ ≤ 150 mm c/c.`);
+    L(`  Lap splice NOT within:`);
+    L(`    i.  Joints`);
+    L(`    ii. 2d from face of joint = 2 × ${d.toFixed(1)} = <span class="value">${(2*d).toFixed(1)}</span> mm`);
+    L(`    iii.Quarter length where flexural yielding may occur.`);
+    L('');
+
+    // ─── STEP 9: DEFLECTION ───
+    L(`<span class="highlight">═══════════════════════════════════════════════════════════</span>`);
+    L(`  <span class="highlight">Deflection Check (IS 456:2000, Cl. 23.2.1 & Fig. 4, 5, 6)</span>`);
+    L(`<span class="highlight">═══════════════════════════════════════════════════════════</span>`);
+    L(`  (For Mid Span — governing section for deflection)`);
+    const Ast_req_defl = r_mid.Ast_bot_req;
+    const Ast_prov_defl = r_mid.Ast_bot_prov;
+    const Asc_prov_defl = r_mid.Ast_top_prov;
+    const ratio_ast = Ast_req_defl / Ast_prov_defl;
+    const fs_defl = 0.58 * fy * ratio_ast;
+    const pt_defl = 100 * Ast_prov_defl / (b*d);
+    const pc_defl = 100 * Asc_prov_defl / (b*d);
+    const beta_tension = get_beta_tension(pt_defl, fs_defl);
+    const gamma_compress = get_gamma_compression(pc_defl);
+    const delta_flanged = get_delta_flanged(bw_bf);
+    const perm_l_d = alpha_defl * beta_tension * gamma_compress * delta_flanged;
+    const prov_l_d = (L_clear*1000)/d;
+
+    L(`  Ast required (tension) = ${Ast_req_defl.toFixed(2)} mm²`);
+    L(`  Ast provided (tension) = ${Ast_prov_defl.toFixed(2)} mm²`);
+    L(`  Asc provided (compression) = ${Asc_prov_defl.toFixed(2)} mm²`);
+    L(`  fs = 0.58 × ${fy.toFixed(0)} × ${ratio_ast.toFixed(4)} = <span class="value">${fs_defl.toFixed(2)}</span> N/mm²`);
+    L(`  pt = ${pt_defl.toFixed(4)} %,  pc = ${pc_defl.toFixed(4)} %`);
+    L(`  α = ${alpha_defl} (${alpha_label})`);
+    L(`  β (Fig. 4, tension) = <span class="value">${beta_tension.toFixed(4)}</span>`);
+    L(`  γ (Fig. 5, compression) = <span class="value">${gamma_compress.toFixed(4)}</span>`);
+    L(`  δ (Fig. 6, flanged) = <span class="value">${delta_flanged.toFixed(4)}</span>${bw_bf>=1?' (rectangular)':''}`);
+    L(`  Permissible l/d = ${alpha_defl} × ${beta_tension.toFixed(4)} × ${gamma_compress.toFixed(4)} × ${delta_flanged.toFixed(4)} = <span class="value">${perm_l_d.toFixed(4)}</span>`);
+    L(`  l/d provided = ${(L_clear*1000).toFixed(0)} / ${d.toFixed(1)} = <span class="value">${prov_l_d.toFixed(4)}</span>`);
+    ok_all = chk(`l/d ≤ αβγδ → ${prov_l_d.toFixed(3)} ≤ ${perm_l_d.toFixed(3)}`,
+                 prov_l_d <= perm_l_d, 'OK → Deflection SAFE', 'FAIL → Increase depth or steel') && ok_all;
+    L('');
+
+    // ─── STEP 10: SIDE FACE REINFORCEMENT ───
+    L(`<span class="highlight">═══════════════════════════════════════════════════════════</span>`);
+    L(`  <span class="highlight">Side Face Reinforcement (IS 456:2000, Cl. 26.5.1.7)</span>`);
+    L(`<span class="highlight">═══════════════════════════════════════════════════════════</span>`);
+    const sfr_required = (D > 750) || (Torsion > 0);
+    L(`  Torsion = ${Torsion.toFixed(2)} kN·m`);
+    L(`  Check: D = ${D.toFixed(0)} mm ${D>750?'> 750 mm':'≤ 750 mm'}, Torsion = ${Torsion.toFixed(2)} kN·m ${Torsion>0?'> 0':'= 0'}`);
+    let sfr_spacing = 0;
+    let n_sfr_bars = 0, phi_sfr = 0, Asfr_prov = 0;
+    if (sfr_required) {
+      L(`  Side Face Reinforcement IS REQUIRED.`);
+      const Asfr_min = 0.001*b*D;
+      phi_sfr = Asfr_min/2 > 78.54 ? 12 : 10;
+      const Abar_sfr = Math.PI*phi_sfr*phi_sfr/4;
+      n_sfr_bars = Math.ceil(Asfr_min/Abar_sfr);
+      if (n_sfr_bars%2 !== 0) n_sfr_bars++;
+      Asfr_prov = n_sfr_bars*Abar_sfr;
+      sfr_spacing = Math.min(Math.min(b, 300), 200);
+      L(`  Asfr,min = 0.001 × ${b.toFixed(0)} × ${D.toFixed(0)} = <span class="value">${Asfr_min.toFixed(2)}</span> mm²`);
+      L(`  Provide ${n_sfr_bars} Φ${phi_sfr} bars, Area = <span class="value">${Asfr_prov.toFixed(2)}</span> mm²`);
+      L(`  Spacing = <span class="value">${sfr_spacing}</span> mm c/c`);
+      ok_all = chk(`Asfr prov (${Asfr_prov.toFixed(2)}) ≥ Asfr min (${Asfr_min.toFixed(2)})`,
+                   Asfr_prov >= Asfr_min, 'OK', 'FAIL → Add bars') && ok_all;
+    } else {
+      L(`  D ≤ 750 mm AND Torsion = 0 → SFR NOT required.`);
+    }
+    L('');
+
+    // ═══════════════════════════════════════════════════════════════════
+    // BUILD OUTPUT HTML
+    // ═══════════════════════════════════════════════════════════════════
+    const out = document.getElementById('output-area');
+    out.innerHTML = '';
+    out.classList.add('visible');
+
+    // ── STATUS BANNER ──
+    const banner = document.createElement('div');
+    banner.className = `status-banner ${ok_all?'status-pass':'status-fail'}`;
+    banner.textContent = ok_all ? '✔  ALL CHECKS PASSED' : '✘  ONE OR MORE CHECKS FAILED — review details below';
+    out.appendChild(banner);
+
+    // ── DESIGN SUMMARY TABLE ──
+    const summaryCard = document.createElement('div');
+    summaryCard.className = 'result-card';
+    summaryCard.innerHTML = `
+      <div class="result-card-header"><span class="icon icon-blue">◈</span><h3>Design Summary</h3></div>
+      <div class="result-card-body">
+        <p style="color:var(--text-secondary);margin-bottom:1rem;font-size:0.85rem;">
+          <strong style="color:var(--accent-cyan);">Beam:</strong> ${b.toFixed(0)} mm × ${D.toFixed(0)} mm &ensp;|&ensp;
+          <strong style="color:var(--accent-cyan);">Materials:</strong> M${fck.toFixed(0)} / Fe${fy.toFixed(0)} &ensp;|&ensp;
+          <strong style="color:var(--accent-cyan);">Span:</strong> ${L_clear.toFixed(2)} m &ensp;|&ensp;
+          <strong style="color:var(--accent-cyan);">Ld:</strong> ${Ld.toFixed(2)} mm &ensp;|&ensp;
+          <strong style="color:var(--accent-cyan);">Anchorage:</strong> ${anch_prov} mm
+        </p>
+        <table class="summary-table">
+          <thead><tr>
+            <th>Parameter</th><th>Left End</th><th>Mid Span</th><th>Right End</th>
+          </tr></thead>
+          <tbody>
+            <tr><td>Mu (kN·m)</td><td>${Mu_left.toFixed(2)}</td><td>${Mu_mid.toFixed(2)}</td><td>${Mu_right.toFixed(2)}</td></tr>
+            <tr><td>Vu (kN)</td><td>${Vu_left.toFixed(2)}</td><td>${Vu_mid.toFixed(2)}</td><td>${Vu_right.toFixed(2)}</td></tr>
+            <tr><td>Type</td><td>${r_left.is_singly?'Singly':'Doubly'}</td><td>${r_mid.is_singly?'Singly':'Doubly'}</td><td>${r_right.is_singly?'Singly':'Doubly'}</td></tr>
+            <tr><td>Top Bars</td><td>${r_left.n_top}-${phi_main.toFixed(0)}mmφ</td><td>${r_mid.n_top}-${phi_main.toFixed(0)}mmφ</td><td>${r_right.n_top}-${phi_main.toFixed(0)}mmφ</td></tr>
+            <tr><td>Ast Top (mm²)</td><td>${r_left.Ast_top_prov.toFixed(2)}</td><td>${r_mid.Ast_top_prov.toFixed(2)}</td><td>${r_right.Ast_top_prov.toFixed(2)}</td></tr>
+            <tr><td>Bottom Bars</td><td>${r_left.n_bot}-${phi_main.toFixed(0)}mmφ</td><td>${r_mid.n_bot}-${phi_main.toFixed(0)}mmφ</td><td>${r_right.n_bot}-${phi_main.toFixed(0)}mmφ</td></tr>
+            <tr><td>Ast Bot (mm²)</td><td>${r_left.Ast_bot_prov.toFixed(2)}</td><td>${r_mid.Ast_bot_prov.toFixed(2)}</td><td>${r_right.Ast_bot_prov.toFixed(2)}</td></tr>
+            <tr><td>Stirrups</td><td>${n_legs}L-${phi_s.toFixed(0)}mmφ @ ${Sv_left}mm</td><td>${n_legs}L-${phi_s.toFixed(0)}mmφ @ ${Sv_mid}mm</td><td>${n_legs}L-${phi_s.toFixed(0)}mmφ @ ${Sv_right}mm</td></tr>
+            <tr><td>τc (N/mm²)</td><td>${sc_l.tc.toFixed(4)}</td><td>${sc_m.tc.toFixed(4)}</td><td>${sc_r.tc.toFixed(4)}</td></tr>
+            <tr><td>Vuc (kN)</td><td>${sc_l.Vuc.toFixed(3)}</td><td>${sc_m.Vuc.toFixed(3)}</td><td>${sc_r.Vuc.toFixed(3)}</td></tr>
+          </tbody>
+        </table>
+        <p style="color:var(--text-secondary);margin-top:1rem;font-size:0.82rem;">
+          <strong>Deflection:</strong> l/d = ${prov_l_d.toFixed(3)} ${prov_l_d<=perm_l_d?'≤':'>'} αβγδ = ${perm_l_d.toFixed(3)} → <span style="color:${prov_l_d<=perm_l_d?'#4ade80':'#f87171'};font-weight:700;">${prov_l_d<=perm_l_d?'SAFE':'UNSAFE'}</span>
+          ${sfr_required ? `&ensp;|&ensp; <strong>SFR:</strong> ${n_sfr_bars}Φ${phi_sfr} @ ${sfr_spacing} mm c/c` : ''}
+        </p>
+      </div>`;
+    out.appendChild(summaryCard);
+
+    // ── BEAM CROSS-SECTION DRAWING ──
+    const drawingCard = document.createElement('div');
+    drawingCard.className = 'result-card';
+
+    // Top = compression (fewer bars), Bottom = tension (more bars)
+    // Use max across all sections for the drawing
+    const n_top_svg = Math.max(r_left.n_top, r_mid.n_top, r_right.n_top);
+    const n_bot_svg = Math.max(r_left.n_bot, r_mid.n_bot, r_right.n_bot);
+
+    const svgHTML = buildBeamSVG(b, D, d_prime, phi_main, phi_s, n_top_svg, n_bot_svg, n_legs,
+                                  Sv_mid, sfr_required, n_sfr_bars, phi_sfr, sfr_spacing);
+
+    drawingCard.innerHTML = `
+      <div class="result-card-header"><span class="icon icon-teal">⬥</span><h3>Beam Cross-Section</h3></div>
+      <div class="result-card-body">
+        <div class="beam-drawing-container">${svgHTML}</div>
+        <p style="text-align:center;color:var(--text-muted);font-size:0.78rem;margin-top:0.5rem;">
+          Top bars (compression) shown in <span style="color:#2dd4bf;font-weight:700;">teal</span> &ensp;|&ensp;
+          Bottom bars (tension) shown in <span style="color:#f87171;font-weight:700;">red</span> &ensp;|&ensp;
+          Stirrups in <span style="color:#fbbf24;font-weight:700;">gold</span>
+        </p>
+      </div>`;
+    out.appendChild(drawingCard);
+
+    // ── DETAILED LOG ──
+    const logCard = document.createElement('div');
+    logCard.className = 'result-card';
+    logCard.innerHTML = `
+      <div class="result-card-header"><span class="icon icon-purple">≡</span><h3>Step-by-Step Calculation Log</h3></div>
+      <div class="result-card-body">
+        <div class="step-log">${log}</div>
+      </div>`;
+    out.appendChild(logCard);
+
+    // Scroll to output
+    out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  } catch (err) {
+    alert('Design Error: ' + err.message);
+    console.error(err);
+  }
+}
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// SVG BEAM CROSS-SECTION DRAWING
+// ═══════════════════════════════════════════════════════════════════════════
+function buildBeamSVG(b_mm, D_mm, d_prime, phi_main, phi_s, n_top, n_bot, n_legs,
+                       Sv, sfr_required, n_sfr_bars, phi_sfr, sfr_spacing) {
+  // Drawing coordinate system
+  const pad = 80;
+  const scale = Math.min(400/b_mm, 500/D_mm); // fit in ~400x500 drawing area
+  const bS = b_mm * scale;
+  const dS = D_mm * scale;
+  const W = bS + 2*pad + 60;
+  const H = dS + 2*pad + 40;
+  const ox = pad + 30; // origin x (left of beam)
+  const oy = pad;      // origin y (top of beam)
+
+  const cover = d_prime - phi_main/2;
+  const coverS = cover * scale;
+  const barR = Math.max(phi_main/2*scale*1.2, 8); // main bar circle radius (visual)
+  const stirrW = 1.5;
+
+  let svg = `<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" width="${Math.min(W,550).toFixed(0)}" xmlns="http://www.w3.org/2000/svg" style="font-family:'Inter',sans-serif;">`;
+
+  // Background
+  svg += `<rect width="${W}" height="${H}" fill="#111827" rx="12"/>`;
+
+  // Concrete section
+  svg += `<rect x="${ox}" y="${oy}" width="${bS}" height="${dS}" fill="#334155" stroke="#94a3b8" stroke-width="2" rx="3"/>`;
+
+  // Stirrup (dashed rectangle)
+  const sOx = ox + coverS;
+  const sOy = oy + coverS;
+  const sW = bS - 2*coverS;
+  const sH = dS - 2*coverS;
+  svg += `<rect x="${sOx.toFixed(1)}" y="${sOy.toFixed(1)}" width="${sW.toFixed(1)}" height="${sH.toFixed(1)}" fill="none" stroke="#fbbf24" stroke-width="${stirrW}" stroke-dasharray="6,4" rx="4" opacity="0.85"/>`;
+
+  // Top bars (compression — fewer)
+  const topY = oy + d_prime * scale;
+  const topSpacing = n_top > 1 ? (bS - 2*coverS - 2*barR/scale*scale) / (n_top-1) : 0;
+  const topStartX = ox + coverS + barR;
+  for (let i = 0; i < n_top; i++) {
+    const cx = n_top === 1 ? ox + bS/2 : topStartX + i * topSpacing;
+    svg += `<circle cx="${cx.toFixed(1)}" cy="${topY.toFixed(1)}" r="${barR.toFixed(1)}" fill="#2dd4bf" stroke="#fff" stroke-width="1.2"/>`;
+  }
+
+  // Bottom bars (tension — more)
+  const botY = oy + dS - d_prime * scale;
+  const botSpacing = n_bot > 1 ? (bS - 2*coverS - 2*barR/scale*scale) / (n_bot-1) : 0;
+  const botStartX = ox + coverS + barR;
+  for (let i = 0; i < n_bot; i++) {
+    const cx = n_bot === 1 ? ox + bS/2 : botStartX + i * botSpacing;
+    svg += `<circle cx="${cx.toFixed(1)}" cy="${botY.toFixed(1)}" r="${barR.toFixed(1)}" fill="#f87171" stroke="#fff" stroke-width="1.2"/>`;
+  }
+
+  // Side face bars if required — placed at actual sfr_spacing intervals
+  if (sfr_required && n_sfr_bars > 0) {
+    const sfrR = Math.max(barR * (phi_sfr / phi_main), 5);  // proportional to main bar
+    const sfrSpacingPx = sfr_spacing * scale;  // physical spacing converted to SVG units
+    const startY = topY + sfrSpacingPx;        // first SFR bar at sfr_spacing below top bar
+    const endY = botY - sfrSpacingPx * 0.5;    // stop before bottom bar
+    // Place bars on both sides at sfr_spacing intervals
+    let cy = startY;
+    while (cy < endY) {
+      // Left side
+      svg += `<circle cx="${(ox+coverS+sfrR).toFixed(1)}" cy="${cy.toFixed(1)}" r="${sfrR.toFixed(1)}" fill="#a78bfa" stroke="#fff" stroke-width="0.8" opacity="0.8"/>`;
+      // Right side
+      svg += `<circle cx="${(ox+bS-coverS-sfrR).toFixed(1)}" cy="${cy.toFixed(1)}" r="${sfrR.toFixed(1)}" fill="#a78bfa" stroke="#fff" stroke-width="0.8" opacity="0.8"/>`;
+      cy += sfrSpacingPx;
+    }
+  }
+
+  // ── Dimension lines ──
+  const dimColor = '#94a3b8';
+  const fontSize = 11;
+
+  // Width dimension (bottom)
+  const dimY = oy + dS + 30;
+  svg += `<line x1="${ox}" y1="${dimY}" x2="${ox+bS}" y2="${dimY}" stroke="${dimColor}" stroke-width="1"/>`;
+  svg += `<line x1="${ox}" y1="${dimY-5}" x2="${ox}" y2="${dimY+5}" stroke="${dimColor}" stroke-width="1.5"/>`;
+  svg += `<line x1="${ox+bS}" y1="${dimY-5}" x2="${ox+bS}" y2="${dimY+5}" stroke="${dimColor}" stroke-width="1.5"/>`;
+  svg += `<text x="${(ox+bS/2).toFixed(1)}" y="${(dimY+18).toFixed(1)}" fill="#e2e8f0" font-size="${fontSize}" font-weight="700" text-anchor="middle">b = ${b_mm.toFixed(0)} mm</text>`;
+
+  // Depth dimension (right)
+  const dimX = ox + bS + 25;
+  svg += `<line x1="${dimX}" y1="${oy}" x2="${dimX}" y2="${oy+dS}" stroke="${dimColor}" stroke-width="1"/>`;
+  svg += `<line x1="${dimX-5}" y1="${oy}" x2="${dimX+5}" y2="${oy}" stroke="${dimColor}" stroke-width="1.5"/>`;
+  svg += `<line x1="${dimX-5}" y1="${oy+dS}" x2="${dimX+5}" y2="${oy+dS}" stroke="${dimColor}" stroke-width="1.5"/>`;
+  svg += `<text x="${(dimX+10).toFixed(1)}" y="${(oy+dS/2+4).toFixed(1)}" fill="#e2e8f0" font-size="${fontSize}" font-weight="700" text-anchor="start" transform="rotate(90, ${(dimX+10).toFixed(1)}, ${(oy+dS/2).toFixed(1)})">D = ${D_mm.toFixed(0)} mm</text>`;
+
+  // Labels
+  // Top bar label
+  svg += `<text x="${(ox+bS/2).toFixed(1)}" y="${(topY - barR - 8).toFixed(1)}" fill="#2dd4bf" font-size="10" font-weight="700" text-anchor="middle">${n_top}-${phi_main.toFixed(0)}mmφ (Comp.)</text>`;
+  // Bottom bar label
+  svg += `<text x="${(ox+bS/2).toFixed(1)}" y="${(botY + barR + 16).toFixed(1)}" fill="#f87171" font-size="10" font-weight="700" text-anchor="middle">${n_bot}-${phi_main.toFixed(0)}mmφ (Tension)</text>`;
+
+  // Stirrup label center
+  svg += `<rect x="${(ox+bS/2-60).toFixed(1)}" y="${(oy+dS/2-12).toFixed(1)}" width="120" height="24" rx="6" fill="#111827" stroke="#fbbf24" stroke-width="1" opacity="0.9"/>`;
+  svg += `<text x="${(ox+bS/2).toFixed(1)}" y="${(oy+dS/2+4).toFixed(1)}" fill="#fbbf24" font-size="10" font-weight="700" text-anchor="middle">${n_legs}L-${phi_s.toFixed(0)}mmφ @ ${Sv}mm</text>`;
+
+  // SFR label
+  if (sfr_required) {
+    svg += `<text x="${(ox+bS/2).toFixed(1)}" y="${(oy+dS/2+24).toFixed(1)}" fill="#a78bfa" font-size="9" font-weight="600" text-anchor="middle" opacity="0.8">SFR: ${n_sfr_bars}Φ${phi_sfr} @ ${sfr_spacing}mm</text>`;
+  }
+
+  svg += `</svg>`;
+  return svg;
+}
+</script>
+</body>
+</html>
